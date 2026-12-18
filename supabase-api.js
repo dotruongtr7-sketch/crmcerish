@@ -260,6 +260,10 @@ async function handle(path,opts){
  var ai=parts.indexOf('api');
  if(ai>0)parts=parts.slice(ai);
  var method=(opts.method||'GET').toUpperCase();
+ // Chốt chặn GHI cho tài khoản "Chỉ xem" (viewer) — áp cả app chính lẫn iframe (Livestream/Booking).
+ if(method!=='GET' && sessionUser && sessionUser.role==='viewer' && parts[1]!=='login' && parts[1]!=='logout'){
+  throw new HttpError(403,'Tài khoản "Chỉ xem" không được thêm/sửa/xóa dữ liệu.');
+ }
  var body=null;
  if(opts.body){try{body=JSON.parse(opts.body)}catch(e){throw new HttpError(422,'Dữ liệu không hợp lệ')}}
 
