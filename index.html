@@ -48,7 +48,7 @@ input::placeholder,textarea::placeholder{color:#6a6870;opacity:1}
 .sheet-save-state.saving{background:#fff3d9;color:#70490e}.sheet-save-state.error{background:#ffe9eb;color:#a52233}
 .sheet-toolbar-tip{font-size:11px;white-space:nowrap}
 .sheet-card{border:1px solid #e4e0e3;border-radius:13px;overflow:hidden;background:#fff}
-.partner-sheet-scroll{overflow:auto;width:100%;max-width:100%;max-height:62vh;scrollbar-color:#c7b6c0 #f7f3f5;scrollbar-width:thin}
+.partner-sheet-scroll{overflow:auto;width:100%;max-width:100%;max-height:62vh;overscroll-behavior:contain;scrollbar-color:#c7b6c0 #f7f3f5;scrollbar-width:thin}
 .partner-sheet{min-width:2020px;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:12px;width:max-content}
 .partner-sheet thead th{position:sticky;top:0;z-index:4;background:#f3e8ee!important;color:#2c2028!important;border-bottom:2px solid #c7b3bf;border-right:1px solid #e4dae0;padding:13px 10px!important;font-size:11px!important;text-align:center;white-space:nowrap;letter-spacing:.01em}
 .partner-sheet tbody td{position:relative;background:#fff;padding:0!important;border-right:1px solid #e8e4e7;border-bottom:1px solid #e8e4e7;height:46px;white-space:nowrap}
@@ -795,6 +795,10 @@ window.CERISH_SUPABASE_ANON_KEY='sb_publishable_kX5qHSzaWS50N2Tzh9OOBA_mvrFy6K-'
 .koc-tier{display:inline-block;min-width:22px;text-align:center;font-weight:800;font-size:12px;padding:2px 7px;border-radius:6px;color:#fff}
 .koc-tier.tier-S{background:#b8860b}.koc-tier.tier-A{background:#951847}.koc-tier.tier-B{background:#2b6cb0}.koc-tier.tier-C{background:#9a8a93}
 .partner-sheet td.tier-cell{text-align:center}
+.uf-tiers .uf-mode.selected.tierbtn-S{background:#b8860b;border-color:#b8860b;color:#fff}
+.uf-tiers .uf-mode.selected.tierbtn-A{background:#951847;border-color:#951847;color:#fff}
+.uf-tiers .uf-mode.selected.tierbtn-B{background:#2b6cb0;border-color:#2b6cb0;color:#fff}
+.uf-tiers .uf-mode.selected.tierbtn-C{background:#9a8a93;border-color:#9a8a93;color:#fff}
 /* Màu theo HÌNH THỨC hoạt động: Live đỏ · Video xanh · Cả hai vàng */
 .partner-sheet td[data-mode="Live"]{background:#fdeaea!important}
 .partner-sheet td[data-mode="Live"] .sheet-entry{background:#fdeaea!important;color:#b3261e!important;font-weight:700!important}
@@ -1052,7 +1056,8 @@ function rowValue(table,key,row){let val=row[key];if(key==='name'||key==='title'
  if(['deal_details','booking_note'].includes(key))return `<span class="sheet-clamp" title="${esc(val||'')}">${esc(val||'—')}</span>`;
  if(key==='deal_type')return `<span class="sheet-pill">${esc(val||'—')}</span>`;
  return esc(val||'—')}
-async function fetchList(){const qs=new URLSearchParams({q:state.search,status:state.filter,page:state.pageNum,per_page:state.perPage});if(state.page==='partners'){if(state.productGroupFilter)qs.set('product_group',state.productGroupFilter);if(state.activityFilter)qs.set('activity',state.activityFilter);}const x=await api('/api/data/'+state.page+'?'+qs);state.rows=x.rows;state.total=x.total;return x}
+let tierFilter='';
+async function fetchList(){const qs=new URLSearchParams({q:state.search,status:state.filter,page:state.pageNum,per_page:state.perPage});if(state.page==='partners'){if(state.productGroupFilter)qs.set('product_group',state.productGroupFilter);if(state.activityFilter)qs.set('activity',state.activityFilter);if(tierFilter){qs.set('per_page','1000');qs.set('page','1')}}const x=await api('/api/data/'+state.page+'?'+qs);if(state.page==='partners'&&tierFilter){x.rows=(x.rows||[]).filter(r=>kocTier(r.monthly_gmv,r.followers)===tierFilter);x.total=x.rows.length}state.rows=x.rows;state.total=x.total;return x}
 async function listing(){let table=state.page;const data=await fetchList();
  if(table==='partners')return partnerSheet(data);
  let videoPlan='';
@@ -1456,6 +1461,8 @@ async function partnerSheet(data){let nPages=Math.max(1,Math.ceil(data.total/sta
  `<div class="partner-filter-unified" aria-label="Bộ lọc KOC/KOL">
    <span class="uf-title">☷ Bộ lọc nhanh</span><span class="uf-divider"></span>
    <div class="uf-modes" role="group" aria-label="Hình thức hoạt động">${['Tất cả','Live','Video','Cả hai'].map(m=>`<button class="uf-mode ${state.activityFilter===(m==='Tất cả'?'':m)?'selected':''}" data-mode-filter="${m==='Tất cả'?'':m}" aria-pressed="${state.activityFilter===(m==='Tất cả'?'':m)}">${m}</button>`).join('')}</div>
+   <span class="uf-divider"></span>
+   <div class="uf-modes uf-tiers" role="group" aria-label="Lọc theo hạng KOC">${[['','Mọi hạng'],['S','Hạng S'],['A','Hạng A'],['B','Hạng B'],['C','Hạng C']].map(([v,l])=>`<button class="uf-mode ${v?'tierbtn-'+v:''} ${tierFilter===v?'selected':''}" data-tier-filter="${v}" aria-pressed="${tierFilter===v}">${l}</button>`).join('')}</div>
    <span class="uf-divider"></span><div class="uf-group"><label for="unifiedProductGroup">Nhóm sản phẩm</label><select class="uf-select" id="unifiedProductGroup" aria-label="Chọn nhóm sản phẩm"><option value="">Tất cả nhóm</option>${productGroups.map(g=>`<option value="${esc(g)}" ${state.productGroupFilter===g?'selected':''}>${esc(g)}</option>`).join('')}</select></div>
    <div class="uf-extras"><button class="manage-cats-btn" id="manageCategories">⚙ Quản lý nhóm</button><button class="uf-clear" id="resetPartnerFilters" title="Đặt lại tất cả bộ lọc">↺ Xóa lọc</button></div>
  </div>`+
@@ -1468,8 +1475,9 @@ async function partnerSheet(data){let nPages=Math.max(1,Math.ceil(data.total/sta
  $$('.stage-tab').forEach(b=>b.onclick=()=>{state.filter=b.dataset.stage;state.pageNum=1;listing()});
  $('#unifiedProductGroup').onchange=e=>{state.productGroupFilter=e.target.value;state.pageNum=1;listing()};
  $$('[data-mode-filter]').forEach(b=>b.onclick=()=>{state.activityFilter=b.dataset.modeFilter;state.pageNum=1;listing()});
+ $$('[data-tier-filter]').forEach(b=>b.onclick=()=>{tierFilter=b.dataset.tierFilter;state.pageNum=1;listing()});
  $('#manageCategories').onclick=openCategoryManager;
- $('#resetPartnerFilters').onclick=()=>{state.filter='';state.activityFilter='';state.productGroupFilter='';state.search='';state.pageNum=1;listing()};
+ $('#resetPartnerFilters').onclick=()=>{state.filter='';state.activityFilter='';state.productGroupFilter='';state.search='';tierFilter='';state.pageNum=1;listing()};
  let timer;$('#searchInput').oninput=e=>{clearTimeout(timer);const val=e.target.value;timer=setTimeout(()=>{state.search=val;state.pageNum=1;listing().then(()=>{$('#searchInput')?.focus();$('#searchInput')?.setSelectionRange(val.length,val.length)}).catch(e=>toast(e.message,true))},350)};
  $('#perPageSelect').onchange=e=>{state.perPage=Number(e.target.value);state.pageNum=1;listing()};
  $('#prevPage').onclick=()=>{state.pageNum--;listing()};$('#nextPage').onclick=()=>{state.pageNum++;listing()};
@@ -1477,8 +1485,19 @@ async function partnerSheet(data){let nPages=Math.max(1,Math.ceil(data.total/sta
  $$('[data-clone]').forEach(b=>b.onclick=()=>clonePartner(b.dataset.clone));
  $$('[data-delete]').forEach(b=>b.onclick=()=>deletePartner(b.dataset.delete));
  bindPartnerSheet();
+ fitSheetHeight();
+ if(!window._fitBound){window._fitBound=true;window.addEventListener('resize',()=>fitSheetHeight())}
  if(!window._tierLiveBound){window._tierLiveBound=true;document.addEventListener('input',ev=>{const c=ev.target;if(!c||!c.dataset||!(c.dataset.key==='monthly_gmv'||c.dataset.key==='followers'))return;const tr=c.closest('tr');if(!tr)return;const gi=tr.querySelector('[data-key=monthly_gmv]'),fi=tr.querySelector('[data-key=followers]'),td=tr.querySelector('td[data-col=_tier]');if(td)td.innerHTML=tierBadge(kocTier(gi?gi.value:0,fi?fi.value:0));});
   document.addEventListener('change',ev=>{const c=ev.target;if(c&&c.dataset&&c.dataset.key==='activity_mode'){const td=c.closest('td');if(td)td.dataset.mode=c.value}});}
+}
+/* Bảng đối tác tự vừa khít màn hình: chỉ cuộn BÊN TRONG bảng, trang ngoài không cuộn */
+function fitSheetHeight(){
+ const sc=document.querySelector('.partner-sheet-scroll');if(!sc)return;
+ sc.style.maxHeight='none';
+ let after=0,n=sc.nextElementSibling;while(n){after+=n.offsetHeight;n=n.nextElementSibling}
+ const top=sc.getBoundingClientRect().top+(window.scrollY||0);
+ const h=window.innerHeight-top-after-26;
+ sc.style.maxHeight=Math.max(260,h)+'px';
 }
 function appendPartnerRow(){const tbody=$('#partnerSheetBody');let row=tbody.querySelector('tr.sheet-new-row');if(!row){tbody.insertAdjacentHTML('afterbegin',blankPartnerRow());row=tbody.firstElementChild;bindPartnerSheetRow(row)}const sc=tbody.closest('.partner-sheet-scroll');if(sc)sc.scrollTop=0;row.querySelector('[data-key=name]')?.focus()}
 function setSheetSaveState(message,kind=''){const el=$('#sheetSaveState');if(!el)return;el.textContent=message;el.className='sheet-save-state '+kind}
