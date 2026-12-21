@@ -11,7 +11,7 @@ var SB_KEY=window.CERISH_SUPABASE_ANON_KEY||'';
 var TOKEN_KEY='cerish_crm_token';
 
 var TABLES={
- partners:["name","type","platform","handle","phone","email","followers","stage","commission","owner","notes","activity_mode","live_groups","video_groups"],
+ partners:["name","type","platform","handle","phone","email","followers","monthly_gmv","stage","commission","owner","notes","activity_mode","live_groups","video_groups"],
  bookings:["partner_id","contact_date","campaign","campaign_id","product","booking_fee","commission","deal_type","deal_details","deadline","video_date","live_date","video_url","booking_note","status","owner","notes","content_type","video_status","live_status"],
  products:["name","sku","category","launch_date","booking_owner","status","notes"],
  campaigns:["name","product","sku","product_id","target_koc","target_kol","target_videos","target_lives","start_date","end_date","owner","status","notes"],
@@ -33,9 +33,9 @@ var STATUS={
 };
 var DATA_TABLES=['partners','bookings','products','campaigns','samples','videos','lives','tasks','customers','audit_logs'];
 var NUMERIC={followers:1,quantity:1,views:1,orders:1,duration_minutes:1,target_koc:1,target_kol:1,target_videos:1,target_lives:1,peak_viewers:1,units:1};
-var MONEY={booking_fee:1,commission:1,gmv:1,spent:1};
+var MONEY={booking_fee:1,commission:1,gmv:1,spent:1,monthly_gmv:1};
 var IDFIELDS={id:1,partner_id:1,campaign_id:1,product_id:1,booking_id:1,user_id:1,entity_id:1,active:1};
-var SEARCH_SKIP={partner_id:1,followers:1,commission:1,booking_fee:1,quantity:1,views:1,orders:1,gmv:1,duration_minutes:1,spent:1};
+var SEARCH_SKIP={partner_id:1,followers:1,commission:1,booking_fee:1,quantity:1,views:1,orders:1,gmv:1,duration_minutes:1,spent:1,monthly_gmv:1};
 
 function pad(n){return (n<10?'0':'')+n}
 function isoDate(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
