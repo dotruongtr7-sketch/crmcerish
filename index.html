@@ -861,13 +861,19 @@ window.CERISH_SUPABASE_ANON_KEY='sb_publishable_kX5qHSzaWS50N2Tzh9OOBA_mvrFy6K-'
 #mainContent:has(.partner-sheet) .table-toolbar{padding:6px 10px!important}
 #mainContent:has(.partner-sheet) .sheet-bottom{padding:5px 10px!important;font-size:11.5px}
 #mainContent:has(.partner-sheet) .pagination{padding:6px 10px!important}
-/* Màu theo HÌNH THỨC hoạt động: Live đỏ · Video xanh · Cả hai vàng */
-.partner-sheet td[data-mode="Live"]{background:#fdeaea!important}
-.partner-sheet td[data-mode="Live"] .sheet-entry{background:#fdeaea!important;color:#b3261e!important;font-weight:700!important}
-.partner-sheet td[data-mode="Video"]{background:#e7f0fd!important}
-.partner-sheet td[data-mode="Video"] .sheet-entry{background:#e7f0fd!important;color:#13529e!important;font-weight:700!important}
-.partner-sheet td[data-mode="Cả hai"]{background:#fff3d8!important}
-.partner-sheet td[data-mode="Cả hai"] .sheet-entry{background:#fff3d8!important;color:#8a5a00!important;font-weight:700!important}
+/* Tô màu CHÍNH CÁI NÚT (không tô cả ô) — cột HÌNH THỨC và GIAI ĐOẠN */
+.partner-sheet td[data-mode] .sheet-entry,.partner-sheet td[data-stage] .sheet-entry{height:25px!important;margin:7px 5px!important;width:calc(100% - 10px)!important;border-radius:999px!important;border:1px solid transparent!important;font-weight:700!important;padding:0 7px!important;font-size:11.5px!important}
+/* HÌNH THỨC: Live đỏ · Video xanh · Cả hai vàng */
+.partner-sheet td[data-mode="Live"] .sheet-entry{background:#fdeaea!important;color:#b3261e!important;border-color:#f0c2c2!important}
+.partner-sheet td[data-mode="Video"] .sheet-entry{background:#e7f0fd!important;color:#13529e!important;border-color:#bdd3f2!important}
+.partner-sheet td[data-mode="Cả hai"] .sheet-entry{background:#fff3d8!important;color:#8a5a00!important;border-color:#ebd199!important}
+/* GIAI ĐOẠN: theo tiến trình hợp tác */
+.partner-sheet td[data-stage="Tiềm năng"] .sheet-entry{background:#f2eef0!important;color:#6b5c63!important;border-color:#ded3d8!important}
+.partner-sheet td[data-stage="Đã liên hệ"] .sheet-entry{background:#e7f0fd!important;color:#13529e!important;border-color:#bdd3f2!important}
+.partner-sheet td[data-stage="Đang đàm phán"] .sheet-entry{background:#fff3d8!important;color:#8a5a00!important;border-color:#ebd199!important}
+.partner-sheet td[data-stage="Đang hợp tác"] .sheet-entry{background:#e3f4ea!important;color:#1d6b45!important;border-color:#b6ddc6!important}
+.partner-sheet td[data-stage="Tạm dừng"] .sheet-entry{background:#fdeee0!important;color:#9a5a16!important;border-color:#f0cfa9!important}
+.partner-sheet td[data-stage="Ngừng hợp tác"] .sheet-entry{background:#fdeaea!important;color:#b3261e!important;border-color:#f0c2c2!important}
 .partner-sheet td.fmt-cell-td .sheet-entry::placeholder{color:#b7a9b1;opacity:1}
 .partner-sheet td.fmt-cell-td.editing .sheet-entry::placeholder{color:#b7a9b1}
 .partner-sheet td .cell-popedit{display:flex;align-items:center;width:100%;height:100%;min-height:40px;background:transparent;border:none;text-align:left;padding:0 8px;cursor:pointer;font:500 13px Arial,'Segoe UI',sans-serif;color:#141414;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1524,6 +1530,7 @@ function partnerSheetCell(r,s,isNew=false){let [key,title,kind]=s;
  if(!isNew&&(key==='owner'||key==='notes'))return `<td data-col="${esc(key)}"><div class="popedit-wrap" style="width:${(s[3]||180)-14}px"><button type="button" class="cell-popedit" data-key="${esc(key)}" data-original="${esc(val)}" title="Bấm để xem/sửa đầy đủ">${val?`<span>${esc(val)}</span>`:'<span class="muted">—</span>'}</button></div></td>`;
  const inp=inputFor(key,kind,val,s[4]||[],isNew);
  if(key==='activity_mode')return `<td data-col="${esc(key)}" data-mode="${esc(val)}">${inp}</td>`;
+ if(key==='stage')return `<td data-col="${esc(key)}" data-stage="${esc(val)}">${inp}</td>`;
  if(key==='followers'||key==='commission'||key==='monthly_gmv'){const ff=key==='followers'?fmtFollowers(val):key==='monthly_gmv'?fmtGmvShort(val):fmtPct(val);const ov=ff!==''?esc(ff):'';return `<td data-col="${esc(key)}" class="fmt-cell-td">${inp}<span class="fmt-overlay">${ov}</span></td>`;}
  return `<td data-col="${esc(key)}">${inp}</td>`;
 }
@@ -1563,7 +1570,8 @@ async function partnerSheet(data){let nPages=Math.max(1,Math.ceil(data.total/sta
  fitSheetHeight();
  if(!window._fitBound){window._fitBound=true;window.addEventListener('resize',()=>fitSheetHeight())}
  if(!window._tierLiveBound){window._tierLiveBound=true;document.addEventListener('input',ev=>{const c=ev.target;if(!c||!c.dataset||!(c.dataset.key==='monthly_gmv'||c.dataset.key==='followers'))return;const tr=c.closest('tr');if(!tr)return;const gi=tr.querySelector('[data-key=monthly_gmv]'),fi=tr.querySelector('[data-key=followers]'),td=tr.querySelector('td[data-col=_tier]');if(td)td.innerHTML=tierBadge(kocTier(gi?gi.value:0,fi?fi.value:0));});
-  document.addEventListener('change',ev=>{const c=ev.target;if(c&&c.dataset&&c.dataset.key==='activity_mode'){const td=c.closest('td');if(td)td.dataset.mode=c.value}});}
+  document.addEventListener('change',ev=>{const c=ev.target;if(c&&c.dataset&&c.dataset.key==='activity_mode'){const td=c.closest('td');if(td)td.dataset.mode=c.value}
+  if(c&&c.dataset&&c.dataset.key==='stage'){const td=c.closest('td');if(td)td.dataset.stage=c.value}});}
 }
 /* Bảng đối tác tự vừa khít màn hình: chỉ cuộn BÊN TRONG bảng, trang ngoài không cuộn */
 function fitSheetHeight(){
