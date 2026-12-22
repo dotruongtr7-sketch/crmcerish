@@ -781,7 +781,7 @@ input,select,textarea{background:#FFF9F5!important;border:1px solid #DCC9BB!impo
 window.CERISH_SUPABASE_URL='https://miszniovmycefxtpssyn.supabase.co';
 window.CERISH_SUPABASE_ANON_KEY='sb_publishable_kX5qHSzaWS50N2Tzh9OOBA_mvrFy6K-';
 </script>
-<script src="supabase-api.js?v=10"></script>
+<script src="supabase-api.js?v=11"></script>
 <style>
 /* Bảng KOC gọn: giảm đệm ô, cỡ chữ và cột cố định để đỡ cuộn ngang */
 .partner-sheet{min-width:0;font-size:12px}
@@ -801,6 +801,17 @@ window.CERISH_SUPABASE_ANON_KEY='sb_publishable_kX5qHSzaWS50N2Tzh9OOBA_mvrFy6K-'
 .uf-tiers .uf-mode.selected.tierbtn-C{background:#9a8a93;border-color:#9a8a93;color:#fff}
 /* Trang Đối tác: thu gọn phần đầu để bảng KOC/KOL cao & rộng hơn */
 #mainContent:has(.partner-sheet){max-width:none!important;padding:12px 14px 10px!important}
+/* Cột TỈ LỆ GMV LIVE/VIDEO (chỉ trang Đối tác) */
+.partner-sheet td.gs-td{padding:3px 6px}
+.partner-sheet td.gs-td .gs-row{display:flex;align-items:center;gap:5px;margin:2px 0}
+.partner-sheet td.gs-td .gs-lbl{font-size:9px;font-weight:800;letter-spacing:.3px;color:#fff;border-radius:4px;padding:2px 4px;min-width:36px;text-align:center;flex:none}
+.partner-sheet td.gs-td .gs-lbl.gs-live{background:#b3261e}
+.partner-sheet td.gs-td .gs-lbl.gs-video{background:#13529e}
+.partner-sheet td.gs-td .gs-wrap{position:relative;flex:1;min-width:0}
+.partner-sheet td.gs-td .gs-in{height:23px!important;padding:0 6px!important;width:100%;font-size:12px;color:transparent!important;background:#fffdfb;border:1px solid #e6dcd6!important;border-radius:5px}
+.partner-sheet td.gs-td .gs-in:focus{color:#111!important;background:#fff;border:1px solid #951847!important;box-shadow:none}
+.partner-sheet td.gs-td .gs-ov{position:absolute;inset:0;display:flex;align-items:center;padding:0 6px;pointer-events:none;font-size:12px;font-weight:600;color:#141414}
+.partner-sheet td.gs-td .gs-in:focus+.gs-ov{display:none}
 /* Ô bị TRÙNG (ID kênh / SĐT) — báo đỏ rõ ngay khi gõ */
 .partner-sheet td[data-dup="1"]{background:#ffe3e6!important}
 .partner-sheet td[data-dup="1"] .sheet-entry{background:#ffe3e6!important;color:#b3261e!important;font-weight:700!important;box-shadow:inset 0 0 0 2px #db4159}
@@ -1419,7 +1430,7 @@ const sheetSpecs=[
  ['platform','NỀN TẢNG','select',98,['TikTok','Shopee','Facebook','Instagram','Khác']],
  ['type','LOẠI','select',100,['KOC','KOL','Affiliate','Creator','MC Live','Agency']],
  ['activity_mode','HÌNH THỨC','select',104,['Live','Video','Cả hai']],
-  ['live_groups','CHUYÊN LIVE/VIDEO','groups2',150],
+  ['_gmvsplit','TỈ LỆ GMV LIVE/VIDEO','gmvsplit',172],
  ['followers','FOLLOWER','number',96],
  ['monthly_gmv','GMV/THÁNG','number',118],['_tier','HẠNG','tier',70],
  ['stage','GIAI ĐOẠN','select',138,['Tiềm năng','Đã liên hệ','Đang đàm phán','Đang hợp tác','Tạm dừng','Ngừng hợp tác']],
@@ -1468,7 +1479,11 @@ function openCellPopover(btn,id,key){
 function partnerSheetCell(r,s,isNew=false){let [key,title,kind]=s;
  if(kind==='tier')return `<td data-col="_tier" class="tier-cell">${isNew?'<span class="muted">—</span>':tierBadge(kocTier(r.monthly_gmv,r.followers))}</td>`;
  if(kind==='groups')return `<td data-col="${key}"><button type="button" class="group-editor-btn" data-field="${key}" data-groups="${esc(r[key]||'')}" aria-label="Chọn nhóm sản phẩm">${displayProductGroups(r[key]||'',key)}</button></td>`;
- if(kind==='groups2')return `<td data-col="live_video" class="gmerge-td"><button type="button" class="group-editor-btn gmerge" data-field="live_groups" data-groups="${esc(r.live_groups||'')}" aria-label="Chọn nhóm chuyên live"><span class="gmerge-lbl">LIVE</span>${displayProductGroups(r.live_groups||'','live_groups')}</button><button type="button" class="group-editor-btn gmerge" data-field="video_groups" data-groups="${esc(r.video_groups||'')}" aria-label="Chọn nhóm chuyên video"><span class="gmerge-lbl gmerge-lbl-v">VIDEO</span>${displayProductGroups(r.video_groups||'','video_groups')}</button></td>`;
+ if(kind==='gmvsplit'){
+  const mk=(k,lbl,cls)=>{const v=r[k]??'';const ff=(v!==''&&Number(v)>0)?esc(fmtGmvShort(v)):'';
+   return `<div class="gs-row"><span class="gs-lbl ${cls}">${lbl}</span><span class="gs-wrap"><input class="sheet-entry gs-in" data-key="${k}" data-original="${esc(v)}" type="number" min="0" step="any" placeholder="0" aria-label="GMV ${lbl}"><span class="gs-ov">${ff}</span></span></div>`};
+  return `<td data-col="gmv_split" class="gs-td">${mk('live_gmv','LIVE','gs-live')}${mk('video_gmv','VIDEO','gs-video')}</td>`;
+ }
  const val=r[key]??(isNew?(defaults.partners[key]??''):'');
  if(!isNew&&(key==='owner'||key==='notes'))return `<td data-col="${esc(key)}"><div class="popedit-wrap" style="width:${(s[3]||180)-14}px"><button type="button" class="cell-popedit" data-key="${esc(key)}" data-original="${esc(val)}" title="Bấm để xem/sửa đầy đủ">${val?`<span>${esc(val)}</span>`:'<span class="muted">—</span>'}</button></div></td>`;
  const inp=inputFor(key,kind,val,s[4]||[],isNew);
@@ -1532,6 +1547,7 @@ function bindPartnerSheetRow(tr){
  $$('.sheet-entry',tr).forEach(el=>{
    el.addEventListener('focus',()=>{const td=el.closest('td');td?.classList.add('editing');td?.classList.remove('sheet-error')});
    el.addEventListener('blur',()=>{el.closest('td')?.classList.remove('editing');if(!isNew)savePartnerCell(el,id);else setTimeout(()=>autoSaveNewRow(tr),160)});
+   if(el.dataset.key==='live_gmv'||el.dataset.key==='video_gmv')el.addEventListener('blur',()=>{const ov=el.nextElementSibling;if(ov&&ov.classList.contains('gs-ov')){const ff=fmtGmvShort(el.value);ov.innerHTML=ff!==''?esc(ff):''}});
    if(el.dataset.key==='handle'||el.dataset.key==='phone')el.addEventListener('input',()=>liveDupCheck(el,id));
    if(el.dataset.key==='followers'||el.dataset.key==='commission'||el.dataset.key==='monthly_gmv')el.addEventListener('blur',()=>{const ov=el.closest('td')?.querySelector('.fmt-overlay');if(!ov)return;const k=el.dataset.key;const ff=k==='followers'?fmtFollowers(el.value):k==='monthly_gmv'?fmtGmvShort(el.value):fmtPct(el.value);ov.innerHTML=ff!==''?esc(ff):''});
    if(el.tagName==='SELECT')el.addEventListener('change',()=>{if(!isNew)savePartnerCell(el,id);else setTimeout(()=>autoSaveNewRow(tr),160)});
