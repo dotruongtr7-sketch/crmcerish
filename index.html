@@ -801,6 +801,9 @@ window.CERISH_SUPABASE_ANON_KEY='sb_publishable_kX5qHSzaWS50N2Tzh9OOBA_mvrFy6K-'
 .uf-tiers .uf-mode.selected.tierbtn-C{background:#9a8a93;border-color:#9a8a93;color:#fff}
 /* Trang Đối tác: thu gọn phần đầu để bảng KOC/KOL cao & rộng hơn */
 #mainContent:has(.partner-sheet){max-width:none!important;padding:12px 14px 10px!important}
+/* Ô bị TRÙNG (ID kênh / SĐT) — báo đỏ rõ ngay khi gõ */
+.partner-sheet td[data-dup="1"]{background:#ffe3e6!important}
+.partner-sheet td[data-dup="1"] .sheet-entry{background:#ffe3e6!important;color:#b3261e!important;font-weight:700!important;box-shadow:inset 0 0 0 2px #db4159}
 #mainContent:has(.partner-sheet) .page-head{margin:0 0 7px!important;min-height:0}
 #mainContent:has(.partner-sheet) .page-head h1{font-size:19px!important;line-height:1.2}
 #mainContent:has(.partner-sheet) .page-head p,#mainContent:has(.partner-sheet) .crumb{display:none!important}
@@ -1522,6 +1525,7 @@ function bindPartnerSheetRow(tr){
  $$('.sheet-entry',tr).forEach(el=>{
    el.addEventListener('focus',()=>{const td=el.closest('td');td?.classList.add('editing');td?.classList.remove('sheet-error')});
    el.addEventListener('blur',()=>{el.closest('td')?.classList.remove('editing');if(!isNew)savePartnerCell(el,id);else setTimeout(()=>autoSaveNewRow(tr),160)});
+   if(el.dataset.key==='handle'||el.dataset.key==='phone')el.addEventListener('input',()=>liveDupCheck(el,id));
    if(el.dataset.key==='followers'||el.dataset.key==='commission')el.addEventListener('blur',()=>{const ov=el.closest('td')?.querySelector('.fmt-overlay');if(!ov)return;const ff=el.dataset.key==='followers'?fmtFollowers(el.value):fmtPct(el.value);ov.innerHTML=ff!==''?esc(ff):''});
    if(el.tagName==='SELECT')el.addEventListener('change',()=>{if(!isNew)savePartnerCell(el,id);else setTimeout(()=>autoSaveNewRow(tr),160)});
    el.addEventListener('keydown',ev=>{
@@ -1534,17 +1538,37 @@ function bindPartnerSheetRow(tr){
  if(isNew){const gw=$$('.group-editor-btn',tr);gw.forEach(b=>b.addEventListener('blur',()=>setTimeout(()=>autoSaveNewRow(tr),160)))}
 }
 const pendingSheetSaves = new Map();
-async function findDuplicateHandle(value,excludeId){
- const v=String(value||'').trim().toLowerCase();if(!v)return null;
+/* Chuẩn hoá SĐT: bỏ ký tự thừa, +84/84 -> 0 để bắt trùng chính xác */
+function normPhone(v){let d=String(v||'').replace(/\D/g,'');if(d.indexOf('84')===0&&d.length>=10)d='0'+d.slice(2);return d}
+const DUP_LABEL={handle:'ID kênh',phone:'SĐT'};
+async function findDuplicatePartner(field,value,excludeId){
+ const raw=String(value||'').trim();if(!raw)return null;
+ const norm=field==='phone'?normPhone(raw):raw.toLowerCase();if(!norm)return null;
  await loadPartners();
- return state.partners.find(p=>String(p.id)!==String(excludeId??'')&&String(p.handle||'').trim().toLowerCase()===v)||null;
+ return state.partners.find(p=>String(p.id)!==String(excludeId??'')&&(field==='phone'?normPhone(p.phone)===norm:String(p.handle||'').trim().toLowerCase()===norm))||null;
+}
+async function findDuplicateHandle(value,excludeId){return findDuplicatePartner('handle',value,excludeId)}
+/* Báo trùng NGAY khi đang gõ (ID kênh / SĐT) */
+const dupTimers=new WeakMap();
+function liveDupCheck(el,id){
+ clearTimeout(dupTimers.get(el));
+ dupTimers.set(el,setTimeout(async()=>{
+  const key=el.dataset.key,td=el.closest('td');if(!td)return;
+  const v=String(el.value||'').trim();
+  if(!v){td.classList.remove('sheet-error');td.removeAttribute('data-dup');return}
+  let dup=null;try{dup=await findDuplicatePartner(key,v,id)}catch(e){return}
+  if(String(el.value||'').trim()!==v)return;
+  if(dup){const was=td.getAttribute('data-dup')==='1';td.classList.add('sheet-error');td.setAttribute('data-dup','1');setSheetSaveState('⚠ Trùng '+DUP_LABEL[key],'error');
+   if(!was)toast('⚠ '+DUP_LABEL[key]+' "'+v+'" đã trùng với KOC "'+(dup.name||'khác')+'" — chưa lưu',true)}
+  else{td.classList.remove('sheet-error');td.removeAttribute('data-dup');setSheetSaveState('✓ Đã lưu','saved')}
+ },280));
 }
 async function savePartnerCell(el,id){
  const key=el.dataset.key,previous=el.dataset.original??'',value=el.value;
  if(value===previous)return;
  const required=key==='name';if(required&&!value.trim()){el.value=previous;toast('Tên kênh không được trống',true);return}
  let invalid=el.validity&&!el.validity.valid;if(invalid){el.value=previous;toast('Giá trị không hợp lệ',true);return}
- if(key==='handle'&&value.trim()){const dup=await findDuplicateHandle(value,id);const td=el.closest('td');if(dup){td?.classList.remove('sheet-saving','sheet-saved');td?.classList.add('sheet-error');setSheetSaveState('⚠ Trùng ID kênh','error');toast('ID kênh "'+value.trim()+'" đã trùng với KOC "'+(dup.name||'khác')+'". Chưa lưu.',true);return}td?.classList.remove('sheet-error')}
+ if((key==='handle'||key==='phone')&&value.trim()){const dup=await findDuplicatePartner(key,value,id);const td=el.closest('td');if(dup){td?.classList.remove('sheet-saving','sheet-saved');td?.classList.add('sheet-error');td?.setAttribute('data-dup','1');setSheetSaveState('⚠ Trùng '+DUP_LABEL[key],'error');toast('⚠ '+DUP_LABEL[key]+' "'+value.trim()+'" đã trùng với KOC "'+(dup.name||'khác')+'" — CHƯA LƯU',true);return}td?.classList.remove('sheet-error');td?.removeAttribute('data-dup')}
  const queueKey=id+':'+key;
  const prior=pendingSheetSaves.get(queueKey)||Promise.resolve();
  el.closest('td')?.classList.add('sheet-saving');setSheetSaveState('◌ Đang lưu...','saving');
@@ -1566,11 +1590,12 @@ async function autoSaveNewRow(tr){
  if(!String(data.name||'').trim())return;                  // chưa có TÊN KÊNH → chưa tạo dòng
  tr.dataset.saving='1';const clear=()=>{tr.dataset.saving=''};   // chốt sớm, tránh 2 blur tạo trùng dòng
  const invalid=entries.find(el=>el.validity&&!el.validity.valid);if(invalid){invalid.closest('td')?.classList.add('sheet-error');toast('Kiểm tra lại ô '+(invalid.dataset.key||''),true);return clear()}
- const handleEl=tr.querySelector('.sheet-entry[data-key=handle]');
- if(String(data.handle||'').trim()){
-  const dup=await findDuplicateHandle(data.handle,null);
-  if(dup){handleEl?.closest('td')?.classList.add('sheet-error');setSheetSaveState('⚠ Trùng ID kênh','error');toast('ID kênh "'+String(data.handle).trim()+'" đã trùng với KOC "'+(dup.name||'khác')+'". Đổi ID khác rồi tự lưu.',true);return clear()}
-  handleEl?.closest('td')?.classList.remove('sheet-error');
+ for(const f of ['handle','phone']){
+  const fEl=tr.querySelector('.sheet-entry[data-key='+f+']');
+  if(!String(data[f]||'').trim())continue;
+  const dup=await findDuplicatePartner(f,data[f],null);
+  if(dup){fEl?.closest('td')?.classList.add('sheet-error');fEl?.closest('td')?.setAttribute('data-dup','1');setSheetSaveState('⚠ Trùng '+DUP_LABEL[f],'error');toast('⚠ '+DUP_LABEL[f]+' "'+String(data[f]).trim()+'" đã trùng với KOC "'+(dup.name||'khác')+'" — CHƯA LƯU, đổi lại rồi tự lưu',true);return clear()}
+  fEl?.closest('td')?.classList.remove('sheet-error');fEl?.closest('td')?.removeAttribute('data-dup');
  }
  setSheetSaveState('◌ Đang lưu...','saving');
  try{await api('/api/data/partners',{method:'POST',body:JSON.stringify({data})});state.partners=[];setSheetSaveState('✓ Đã lưu','saved');toast('✓ Đã thêm đối tác mới');await listing()}
