@@ -801,6 +801,10 @@ window.CERISH_SUPABASE_ANON_KEY='sb_publishable_kX5qHSzaWS50N2Tzh9OOBA_mvrFy6K-'
 .uf-tiers .uf-mode.selected.tierbtn-C{background:#9a8a93;border-color:#9a8a93;color:#fff}
 /* Trang Đối tác: thu gọn phần đầu để bảng KOC/KOL cao & rộng hơn */
 #mainContent:has(.partner-sheet){max-width:none!important;padding:12px 14px 10px!important}
+/* Cột LINK KÊNH (chỉ trang Đối tác) */
+.partner-sheet td.lk-td{text-align:center}
+.partner-sheet td.lk-td .lk-btn{display:inline-block;font-size:11.5px;font-weight:700;color:#951847;background:#fdeef3;border:1px solid #f0cdd9;border-radius:6px;padding:4px 9px;text-decoration:none;white-space:nowrap}
+.partner-sheet td.lk-td .lk-btn:hover{background:#951847;border-color:#951847;color:#fff}
 /* Cột TỈ LỆ GMV LIVE/VIDEO (chỉ trang Đối tác) */
 .partner-sheet td.gs-td{padding:3px 6px}
 .partner-sheet td.gs-td .gs-row{display:flex;align-items:center;gap:5px;margin:2px 0}
@@ -1426,7 +1430,7 @@ async function deletePartner(id){
 /* V3 - Inline spreadsheet editor (CERISH only). Real app saves via the existing authenticated API. */
 const sheetSpecs=[
  ['name','TÊN KÊNH','text',160],['handle','ID KÊNH','text',135],
- ['email','EMAIL','email',150],['phone','SĐT','tel',118],
+ ['_link','LINK KÊNH','link',104],['phone','SĐT','tel',118],
  ['platform','NỀN TẢNG','select',98,['TikTok','Shopee','Facebook','Instagram','Khác']],
  ['type','LOẠI','select',100,['KOC','KOL','Affiliate','Creator','MC Live','Agency']],
  ['activity_mode','HÌNH THỨC','select',104,['Live','Video','Cả hai']],
@@ -1479,6 +1483,8 @@ function openCellPopover(btn,id,key){
 function partnerSheetCell(r,s,isNew=false){let [key,title,kind]=s;
  if(kind==='tier')return `<td data-col="_tier" class="tier-cell">${isNew?'<span class="muted">—</span>':tierBadge(kocTier(r.monthly_gmv,r.followers))}</td>`;
  if(kind==='groups')return `<td data-col="${key}"><button type="button" class="group-editor-btn" data-field="${key}" data-groups="${esc(r[key]||'')}" aria-label="Chọn nhóm sản phẩm">${displayProductGroups(r[key]||'',key)}</button></td>`;
+ if(kind==='link'){const h=String(r.handle||'').trim();
+  return `<td data-col="_link" class="lk-td">${h?`<a class="lk-btn" href="https://www.tiktok.com/@${encodeURIComponent(h)}" target="_blank" rel="noopener" title="Mở kênh TikTok của ${esc(h)}">▶ Mở kênh</a>`:'<span class="muted">—</span>'}</td>`}
  if(kind==='gmvsplit'){
   const mk=(k,lbl,cls)=>{const v=r[k]??'';const ff=(v!==''&&Number(v)>0)?esc(fmtGmvShort(v)):'';
    return `<div class="gs-row"><span class="gs-lbl ${cls}">${lbl}</span><span class="gs-wrap"><input class="sheet-entry gs-in" data-key="${k}" data-original="${esc(v)}" type="number" min="0" step="any" placeholder="0" aria-label="GMV ${lbl}"><span class="gs-ov">${ff}</span></span></div>`};
