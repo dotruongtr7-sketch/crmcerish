@@ -1523,7 +1523,7 @@ function partnerSheetCell(r,s,isNew=false){let [key,title,kind]=s;
   return `<td data-col="_link" class="lk-td">${h?`<a class="lk-btn" href="https://www.tiktok.com/@${encodeURIComponent(h)}" target="_blank" rel="noopener" title="Mở kênh TikTok của ${esc(h)}">▶ Mở kênh</a>`:'<span class="muted">—</span>'}</td>`}
  if(kind==='gmvsplit'){
   const mk=(k,lbl,cls)=>{const v=r[k]??'';const ff=(v!==''&&Number(v)>0)?esc(fmtGmvShort(v)):'';
-   return `<div class="gs-row"><span class="gs-lbl ${cls}">${lbl}</span><span class="gs-wrap"><input class="sheet-entry gs-in" data-key="${k}" data-original="${esc(v)}" type="number" min="0" step="any" placeholder="0" aria-label="GMV ${lbl}"><span class="gs-ov">${ff}</span></span></div>`};
+   return `<div class="gs-row"><span class="gs-lbl ${cls}">${lbl}</span><span class="gs-wrap"><input class="sheet-entry gs-in" data-key="${k}" value="${esc(v)}" data-original="${esc(v)}" type="number" min="0" step="any" placeholder="0" aria-label="GMV ${lbl}"><span class="gs-ov">${ff}</span></span></div>`};
   return `<td data-col="gmv_split" class="gs-td">${mk('live_gmv','LIVE','gs-live')}${mk('video_gmv','VIDEO','gs-video')}</td>`;
  }
  const val=r[key]??(isNew?(defaults.partners[key]??''):'');
