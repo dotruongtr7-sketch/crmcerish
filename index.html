@@ -1526,7 +1526,7 @@ function bindPartnerSheetRow(tr){
    el.addEventListener('focus',()=>{const td=el.closest('td');td?.classList.add('editing');td?.classList.remove('sheet-error')});
    el.addEventListener('blur',()=>{el.closest('td')?.classList.remove('editing');if(!isNew)savePartnerCell(el,id);else setTimeout(()=>autoSaveNewRow(tr),160)});
    if(el.dataset.key==='handle'||el.dataset.key==='phone')el.addEventListener('input',()=>liveDupCheck(el,id));
-   if(el.dataset.key==='followers'||el.dataset.key==='commission')el.addEventListener('blur',()=>{const ov=el.closest('td')?.querySelector('.fmt-overlay');if(!ov)return;const ff=el.dataset.key==='followers'?fmtFollowers(el.value):fmtPct(el.value);ov.innerHTML=ff!==''?esc(ff):''});
+   if(el.dataset.key==='followers'||el.dataset.key==='commission'||el.dataset.key==='monthly_gmv')el.addEventListener('blur',()=>{const ov=el.closest('td')?.querySelector('.fmt-overlay');if(!ov)return;const k=el.dataset.key;const ff=k==='followers'?fmtFollowers(el.value):k==='monthly_gmv'?fmtGmvShort(el.value):fmtPct(el.value);ov.innerHTML=ff!==''?esc(ff):''});
    if(el.tagName==='SELECT')el.addEventListener('change',()=>{if(!isNew)savePartnerCell(el,id);else setTimeout(()=>autoSaveNewRow(tr),160)});
    el.addEventListener('keydown',ev=>{
      if(ev.key==='Escape'){el.value=el.dataset.original||'';el.blur();ev.preventDefault();return}
