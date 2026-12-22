@@ -10,3 +10,13 @@
 @media(max-width:650px){.page-heading{align-items:flex-start;flex-direction:column}.page-heading h1{font-size:23px}.sum-card{min-height:76px;padding:12px}.sum-card .sum-value{font-size:22px}.sum-card .sum-icon{display:none}.panel-heading{align-items:flex-start;flex-direction:column}.toolbar{padding:0 12px 12px}.toolbar .search{max-width:none;width:100%}.panel-heading{padding:14px}.table-footer{flex-wrap:wrap}.drawer{width:100vw}.drawer-header{padding:14px 12px}.drawer-scroll{padding:12px}.drawer-summary{grid-template-columns:repeat(2,1fr)}.drawer h2{font-size:19px}.drawer-actions{flex-wrap:wrap;justify-content:flex-end}.tabs{padding:6px 10px 0}.tab{padding:9px 10px}.content-card-head{align-items:flex-start;flex-direction:column}.overview-section{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.form-item.wide{grid-column:auto}.mini-counters{grid-template-columns:repeat(2,1fr)}.video-expanded{padding-left:8px}.video-line{display:flex;flex-wrap:wrap}.topbrand{font-size:10px}}
 
 .form-advanced{margin-top:13px;border:1px solid #eae2df;border-radius:10px;padding:12px 14px}.form-advanced summary{cursor:pointer;font-weight:750;font-size:12px;color:#6c3248}
+
+/* === TOI UU DIEN TICH (22/12/2026) — gop tieu de 1 dong, bo chu nho thua, o so lieu ~1,5-2cm === */
+.page-heading{margin-bottom:10px!important}
+.page-heading h1{font-size:19px!important;line-height:1.2!important}
+.page-heading>div>p{display:none!important}
+.sum-card{min-height:0!important;padding:8px 11px!important;border-radius:11px!important}
+.sum-card .sum-name{font-size:9.5px!important}
+.sum-card .sum-value{font-size:17px!important;margin-top:2px!important}
+.sum-card small{font-size:9px!important}
+.sum-card .sum-icon{display:none!important}

@@ -2,3 +2,16 @@
 
 /* V2.1: Navigation uses buttons, not # anchors, preventing scroll to page top. */
 .sidebar-nav button{width:100%;border:0;background:transparent;text-align:left;font-family:inherit;cursor:pointer}.sidebar-nav button.active{cursor:default}.sidebar-nav button:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+
+/* === TOI UU DIEN TICH (22/12/2026) — gop tieu de 1 dong, bo chu nho thua, o so lieu ~1,5-2cm === */
+.header{padding:10px 14px!important;border-radius:14px!important;margin-bottom:10px!important}
+.header .crumb{display:none!important}
+.header-copy p{display:none!important}
+.header-copy h1{font-size:19px!important;margin:0!important;line-height:1.2!important}
+.subbar-hint{display:none!important}
+.subbar{margin-bottom:10px!important}
+.kpi{padding:8px 11px!important;border-radius:11px!important}
+.kpi strong{font-size:17px!important;margin:3px 0 2px!important;letter-spacing:-.3px!important}
+.kpi-label{font-size:9px!important}
+.kpi small{font-size:9.5px!important}
+.kpi-grid{gap:9px!important}
