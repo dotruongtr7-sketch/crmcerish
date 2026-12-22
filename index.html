@@ -1489,7 +1489,7 @@ function inputFor(key,kind,value,choices=[],isNew=false){
 function fmtFollowers(v){v=Number(v)||0;if(v<=0)return '';if(v>=1e6){let n=v/1e6;return (Number.isInteger(n)?String(n):n.toFixed(1)).replace('.',',')+'tr'}if(v>=1e3){let n=v/1e3;return (Number.isInteger(n)?String(n):n.toFixed(1)).replace('.',',')+'k'}return String(v)}
 function fmtPct(v){if(v===''||v==null)return '';let n=Number(v);return isNaN(n)?'':n+'%'}
 function fmtGmvShort(v){v=Number(v)||0;if(v<=0)return '';if(v>=1e9){let n=v/1e9;return (Number.isInteger(n)?String(n):n.toFixed(1)).replace('.',',')+' tỷ'}if(v>=1e6)return Math.round(v/1e6).toLocaleString('vi-VN')+'tr';if(v>=1e3)return Math.round(v/1e3)+'k';return String(v)}
-function kocTier(gmv,followers){const g=Number(gmv)||0,f=Number(followers)||0;if(g>3e9||f>200000)return 'S';if(g>=1e9||f>=100000)return 'A';if(g>=3e8)return 'B';return 'C'}
+function kocTier(gmv,followers){const g=Number(gmv)||0;if(g>3e9)return 'S';if(g>=1e9)return 'A';if(g>=3e8)return 'B';return 'C'}
 function tierBadge(t){return `<span class="koc-tier tier-${t}" title="Hạng KOC">${t}</span>`}
 function fmtSheetCell(key,v){const f=key==='followers'?fmtFollowers(v):fmtPct(v);return f!==''?esc(f):'<span class="muted">—</span>'}
 function openCellPopover(btn,id,key){
